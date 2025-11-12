@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Music QR Scanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; text-align: center; padding: 20px; background: #f0f0f0; }
+    h1 { margin-bottom: 20px; }
+    #reader { width: 300px; margin: auto; }
+    iframe { margin-top: 20px; width: 300px; height: 170px; border: none; }
+  </style>
+</head>
+<body>
+
+<h1>Scan a QR to play preview</h1>
+<div id="reader"></div>
+<div id="player"></div>
+
+<!-- html5-qrcode library -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+  // Song database: QR code ID -> YouTube embed URL
+  const songs = {
+    "RG01": "https://www.youtube.com/embed/CCF1_jI-JJ8?autoplay=1",
+    "RG02": "https://www.youtube.com/embed/YXnjy5O8xlo?autoplay=1",
+    "RG03": "https://www.youtube.com/embed/NUsoVlDFqZg?autoplay=1",
+    "RG04": "https://www.youtube.com/embed/kJQP7kiw5Fk?autoplay=1",
+    "RG05": "https://www.youtube.com/embed/vB0qW1Dr8tA?autoplay=1"
+  };
+
+  function playSong(id) {
+    const url = songs[id];
+    if(url){
+      document.getElementById("player").innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media"></iframe>`;
+    } else {
+      alert("Song ID not found!");
+    }
+  }
+
+  const html5QrCode = new Html5Qrcode("reader");
+
+  Html5Qrcode.getCameras().then(devices => {
+    if (devices && devices.length) {
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        qrCodeMessage => {
+          html5QrCode.stop();
+          playSong(qrCodeMessage);
+        },
+        errorMessage => {
+          console.log(errorMessage);
+        }
+      );
+    }
+  }).catch(err => {
+    console.error(err);
+  });
+</script>
+
+</body>
+</html>
